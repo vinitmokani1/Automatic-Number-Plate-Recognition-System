@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ANPR — Number Plate Recognition System</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- Animated background grid -->
+  <div class="bg-grid"></div>
+  <div class="scan-line"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <span class="logo-cam"></span>
+        </div>
+        <div>
+          <div class="logo-title">ANPR<span class="logo-dot">.</span>SYS</div>
+          <div class="logo-sub">Automatic Number Plate Recognition</div>
+        </div>
+      </div>
+      <div class="header-status">
+        <span class="pulse-dot"></span>
+        <span class="status-text">SYSTEM ACTIVE</span>
+        <span class="sys-time" id="sysTime">--:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-layout">
+
+    <!-- Left Panel: Upload & Scan -->
+    <section class="panel panel-scan">
+      <div class="panel-header">
+        <span class="panel-tag">01</span>
+        <h2>IMAGE CAPTURE</h2>
+      </div>
+
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept="image/*"/>
+        <div class="drop-inner">
+          <div class="camera-icon">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="10" width="32" height="24" rx="3" stroke="currentColor" stroke-width="2"/>
+              <circle cx="20" cy="22" r="7" stroke="currentColor" stroke-width="2"/>
+              <circle cx="20" cy="22" r="3" fill="currentColor"/>
+              <rect x="14" y="6" width="12" height="5" rx="2" stroke="currentColor" stroke-width="2"/>
+              <circle cx="32" cy="16" r="2" fill="currentColor"/>
+            </svg>
+          </div>
+          <p class="drop-title">Drop vehicle image here</p>
+          <p class="drop-sub">or <span>browse files</span></p>
+          <p class="drop-formats">JPG · PNG · WEBP · BMP</p>
+        </div>
+        <div class="scan-corners">
+          <span class="corner tl"></span><span class="corner tr"></span>
+          <span class="corner bl"></span><span class="corner br"></span>
+        </div>
+      </div>
+
+      <div class="preview-container" id="previewContainer">
+        <div class="preview-label">LIVE FEED</div>
+        <div class="preview-wrap" id="previewWrap">
+          <img id="previewImg" src="" alt="Vehicle"/>
+          <div class="detection-box" id="detectionBox">
+            <span class="det-tag">PLATE DETECTED</span>
+          </div>
+        </div>
+        <div class="preview-meta" id="previewMeta"></div>
+      </div>
+
+      <div class="manual-section">
+        <label class="field-label">MANUAL ENTRY / OVERRIDE</label>
+        <div class="input-row">
+          <div class="plate-field-wrap">
+            <input type="text" id="plateInput" class="plate-field"
+              placeholder="MH 01 AB 1234" maxlength="15"/>
+            <span class="plate-cursor"></span>
+          </div>
+          <button class="btn-scan" id="scanBtn" onclick="runRecognition()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/>
+              <rect x="7" y="7" width="10" height="10" rx="1"/>
+            </svg>
+            SCAN
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Panel: Result -->
+    <section class="panel panel-result">
+      <div class="panel-header">
+        <span class="panel-tag">02</span>
+        <h2>RECOGNITION RESULT</h2>
+      </div>
+
+      <div class="result-idle" id="resultIdle">
+        <div class="idle-icon">
+          <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="16" width="50" height="28" rx="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="30" y="34" text-anchor="middle" fill="currentColor" font-size="12" font-family="Share Tech Mono">WAITING</text>
+          </svg>
+        </div>
+        <p>Upload an image or enter a plate<br>to begin recognition</p>
+      </div>
+
+      <div class="result-content" id="resultContent" style="display:none;">
+        <div class="plate-display-wrap">
+          <div class="plate-display" id="platePrimary">
+            <div class="plate-country">IND</div>
+            <div class="plate-number" id="plateNumber">—</div>
+          </div>
+          <div class="conf-ring-wrap">
+            <svg class="conf-ring" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="32" fill="none" stroke="#1a2a1a" stroke-width="6"/>
+              <circle cx="40" cy="40" r="32" fill="none" stroke="#00ff88" stroke-width="6"
+                stroke-dasharray="201" stroke-dashoffset="201"
+                stroke-linecap="round" id="confRingFill" transform="rotate(-90 40 40)"/>
+            </svg>
+            <div class="conf-center">
+              <span class="conf-val" id="confVal">0</span>
+              <span class="conf-unit">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-banner" id="statusBanner">
+          <span class="status-icon" id="statusIcon"></span>
+          <span class="status-msg" id="statusMsg">—</span>
+        </div>
+
+        <div class="info-grid" id="infoGrid"></div>
+
+        <div class="action-row">
+          <button class="btn-action" onclick="logEntry()">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h12v12H4zM8 8h4M8 11h4M8 14h2"/></svg>
+            LOG ENTRY
+          </button>
+          <button class="btn-action btn-print" onclick="printResult()">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7H3a1 1 0 00-1 1v6h3v3h12v-3h3V8a1 1 0 00-1-1h-2V3H5v4zM5 14h10"/></svg>
+            PRINT
+          </button>
+        </div>
+      </div>
+
+      <div class="processing-overlay" id="processingOverlay" style="display:none;">
+        <div class="scan-animation">
+          <div class="scan-frame"></div>
+          <div class="scan-beam"></div>
+        </div>
+        <p class="proc-text" id="procText">INITIALISING...</p>
+      </div>
+    </section>
+
+    <!-- Right Panel: Log & Stats -->
+    <section class="panel panel-log">
+      <div class="panel-header">
+        <span class="panel-tag">03</span>
+        <h2>ACTIVITY LOG</h2>
+        <button class="btn-clear" onclick="clearLog()">CLEAR</button>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-chip">
+          <span class="stat-n" id="st-total">0</span>
+          <span class="stat-l">TOTAL</span>
+        </div>
+        <div class="stat-chip chip-green">
+          <span class="stat-n" id="st-clear">0</span>
+          <span class="stat-l">CLEAR</span>
+        </div>
+        <div class="stat-chip chip-red">
+          <span class="stat-n" id="st-flag">0</span>
+          <span class="stat-l">FLAGGED</span>
+        </div>
+        <div class="stat-chip chip-amber">
+          <span class="stat-n" id="st-exp">0</span>
+          <span class="stat-l">EXPIRED</span>
+        </div>
+      </div>
+
+      <div class="log-list" id="logList">
+        <div class="log-empty">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="8" y="8" width="32" height="32" rx="2" stroke-dasharray="3 2"/>
+            <path d="M16 24h16M16 30h10"/>
+          </svg>
+          <p>No entries logged yet</p>
+        </div>
+      </div>
+
+      <div class="export-row">
+        <button class="btn-export" onclick="exportCSV()">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3v9M5 8l4 4 4-4M3 14h12"/></svg>
+          EXPORT CSV
+        </button>
+        <button class="btn-export" onclick="exportJSON()">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5c0-1 1-2 2-2h2l2 3v9H5a2 2 0 01-2-2V5z"/><path d="M9 6l5-3v12l-5-2V6z"/></svg>
+          EXPORT JSON
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/recognition.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/log.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
